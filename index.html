@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Way — Weekly Report Analyser</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFDF9;
+    --sage: #5C7A5E;
+    --sage-light: #8BA98D;
+    --sage-pale: #E8F0E9;
+    --rust: #C4602A;
+    --rust-pale: #F5E8E0;
+    --charcoal: #1E1E1E;
+    --mid-grey: #6B6B6B;
+    --light-grey: #E4E0D9;
+    --amber: #C49A2A;
+    --amber-pale: #F5EDD4;
+    --card-bg: #FFFFFF;
+    --border: #E4E0D9;
+    --shadow: 0 2px 12px rgba(30,30,30,0.06);
+    --shadow-lg: 0 8px 32px rgba(30,30,30,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--charcoal);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--cream);
+    letter-spacing: -0.3px;
+  }
+
+  .brand-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--sage-light);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .header-badge {
+    background: var(--sage);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Main Layout ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .page-sub {
+    font-size: 15px;
+    color: var(--mid-grey);
+    margin-bottom: 36px;
+  }
+
+  /* ── Upload Zone ── */
+  .upload-section {
+    background: var(--card-bg);
+    border: 2px dashed var(--light-grey);
+    border-radius: 16px;
+    padding: 48px;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    margin-bottom: 32px;
+  }
+
+  .upload-section:hover, .upload-section.drag-over {
+    border-color: var(--sage);
+    background: var(--sage-pale);
+  }
+
+  .upload-section.has-file {
+    border-style: solid;
+    border-color: var(--sage);
+    background: var(--sage-pale);
+  }
+
+  .upload-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+
+  .upload-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+
+  .upload-hint {
+    font-size: 14px;
+    color: var(--mid-grey);
+    margin-bottom: 20px;
+  }
+
+  .upload-spec {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--sage);
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+
+  .btn-upload {
+    background: var(--sage);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-upload:hover { background: var(--sage-light); }
+
+  input[type="file"] { display: none; }
+
+  .file-confirmed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--sage);
+    font-weight: 500;
+    font-size: 16px;
+  }
+
+  /* ── Context Panel ── */
+  .context-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: var(--charcoal);
+  }
+
+  .context-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .context-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .context-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-grey);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .context-item textarea, .context-item input {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    background: var(--cream);
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+
+  .context-item textarea:focus, .context-item input:focus {
+    outline: none;
+    border-color: var(--sage);
+  }
+
+  .context-item.full-width { grid-column: 1 / -1; }
+
+  .context-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .tag {
+    background: var(--sage-pale);
+    border: 1px solid var(--sage-light);
+    color: var(--sage);
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .tag:hover { background: var(--sage); color: white; }
+  .tag.active { background: var(--sage); color: white; border-color: var(--sage); }
+
+  /* ── Analyse Button ── */
+  .analyse-wrap {
+    text-align: center;
+    margin: 28px 0;
+  }
+
+  .btn-analyse {
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    padding: 16px 48px;
+    border-radius: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: -0.3px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .btn-analyse:hover:not(:disabled) {
+    background: var(--sage);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 40px rgba(92,122,94,0.3);
+  }
+
+  .btn-analyse:disabled {
+    background: var(--light-grey);
+    color: var(--mid-grey);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* ── Loading ── */
+  .loading-state {
+    display: none;
+    text-align: center;
+    padding: 48px;
+  }
+
+  .loading-state.visible { display: block; }
+
+  .loader-ring {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--light-grey);
+    border-top-color: var(--sage);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-message {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+
+  .loading-sub {
+    font-size: 14px;
+    color: var(--mid-grey);
+  }
+
+  /* ── Results ── */
+  #results-section { display: none; }
+  #results-section.visible { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .results-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--charcoal);
+  }
+
+  .results-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--mid-grey);
+  }
+
+  .btn-copy {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-copy:hover { border-color: var(--sage); color: var(--sage); }
+
+  /* ── Snapshot Cards ── */
+  .snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .snap-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .snap-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid-grey);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .snap-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--charcoal);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .snap-delta {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .snap-delta.up { color: var(--sage); }
+  .snap-delta.down { color: var(--rust); }
+  .snap-delta.neutral { color: var(--mid-grey); }
+
+  .snap-vs {
+    font-size: 11px;
+    color: var(--mid-grey);
+    margin-top: 3px;
+  }
+
+  /* ── AI Analysis Card ── */
+  .analysis-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .analysis-card-header {
+    background: var(--charcoal);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .analysis-card-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--cream);
+  }
+
+  .ai-badge {
+    background: var(--sage);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+  }
+
+  .analysis-card-body {
+    padding: 24px;
+  }
+
+  .analysis-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--charcoal);
+    white-space: pre-wrap;
+  }
+
+  /* styled markdown-ish output */
+  .analysis-text h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin: 24px 0 10px;
+    color: var(--charcoal);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .analysis-text h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+    color: var(--charcoal);
+  }
+
+  .analysis-text ul, .analysis-text ol {
+    margin: 10px 0 10px 20px;
+  }
+
+  .analysis-text li {
+    margin-bottom: 6px;
+  }
+
+  .analysis-text strong {
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  .analysis-text .positive { color: var(--sage); font-weight: 600; }
+  .analysis-text .negative { color: var(--rust); font-weight: 600; }
+  .analysis-text .warning { color: var(--amber); font-weight: 600; }
+
+  /* Section pills */
+  .section-pill {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-right: 6px;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .pill-green { background: var(--sage-pale); color: var(--sage); }
+  .pill-red { background: var(--rust-pale); color: var(--rust); }
+  .pill-amber { background: var(--amber-pale); color: var(--amber); }
+
+  /* ── Streaming cursor ── */
+  .streaming-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background: var(--sage);
+    animation: blink 0.7s infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ── Error state ── */
+  .error-card {
+    background: var(--rust-pale);
+    border: 1px solid var(--rust);
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: var(--rust);
+    font-size: 15px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 800px) {
+    .snapshot-grid { grid-template-columns: repeat(3, 1fr); }
+    .context-grid { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    main { padding: 24px 16px 60px; }
+  }
+
+  @media (max-width: 560px) {
+    .snapshot-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ── Divider ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0;
+    color: var(--mid-grey);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .notice-bar {
+    background: var(--amber-pale);
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--charcoal);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-name">Happy Way</span>
+    <span class="brand-sub">Weekly Report AI</span>
+  </div>
+  <span class="header-badge">⚡ AI-Powered Analysis</span>
+</header>
+
+<main>
+  <h1 class="page-title">Weekly Report Analyser</h1>
+  <p class="page-sub">Upload your weekly report Excel file. The AI will explain every change, week-on-week and year-on-year, so you never have to manually justify the numbers again.</p>
+
+  <!-- Upload Zone -->
+  <div class="upload-section" id="uploadZone">
+    <div class="upload-icon">📊</div>
+    <div class="upload-title">Drop your weekly report here</div>
+    <div class="upload-hint">Or click to browse — accepts the Monday weekly report format</div>
+    <div class="upload-spec">Expected: HW_Weekly_Report_YYYY.xlsx</div>
+    <br>
+    <button class="btn-upload" onclick="document.getElementById('fileInput').click()">Choose File</button>
+    <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="handleFileSelect(event)">
+  </div>
+
+  <!-- Context Panel -->
+  <div class="context-panel" id="contextPanel">
+    <div class="panel-title">Add Context for Smarter Analysis</div>
+    <div class="context-grid">
+      <div class="context-item">
+        <span class="context-label">Week Ending (Last Week)</span>
+        <input type="text" id="weekEnding" placeholder="e.g. April 5–11, 2026" />
+      </div>
+      <div class="context-item">
+        <span class="context-label">Any Active Promotions</span>
+        <input type="text" id="promotions" placeholder="e.g. Afterpay Day, 20% off protein" />
+      </div>
+      <div class="context-item full-width">
+        <span class="context-label">Quick-Flag Anything Unusual This Week</span>
+        <textarea id="context" rows="3" placeholder="e.g. Email send delayed, Meta budget was paused Tuesday, Easter weekend effect, stock issue on Hero WPC..."></textarea>
+      </div>
+      <div class="context-item full-width">
+        <span class="context-label">Known Seasonal / Calendar Events (click to add)</span>
+        <div class="context-tags" id="eventTags">
+          <span class="tag" data-val="Easter weekend">🐣 Easter</span>
+          <span class="tag" data-val="Afterpay Day sale">💳 Afterpay Day</span>
+          <span class="tag" data-val="EOFY sale">📅 EOFY Sale</span>
+          <span class="tag" data-val="Black Friday / Cyber Monday">🛍 BFCM</span>
+          <span class="tag" data-val="Click Frenzy">⚡ Click Frenzy</span>
+          <span class="tag" data-val="Australia Day long weekend">🇦🇺 Australia Day</span>
+          <span class="tag" data-val="Valentine's Day">💘 Valentine's Day</span>
+          <span class="tag" data-val="Mother's Day">🌹 Mother's Day</span>
+          <span class="tag" data-val="New Year post-holiday slowdown">🎉 Post-NYE Dip</span>
+          <span class="tag" data-val="post-sale hangover (drop after a big promo week)">📉 Post-Sale Hangover</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyse Button -->
+  <div class="analyse-wrap">
+    <button class="btn-analyse" id="analyseBtn" onclick="runAnalysis()" disabled>
+      Analyse This Week →
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" id="loadingState">
+    <div class="loader-ring"></div>
+    <div class="loading-message" id="loadingMessage">Reading your report...</div>
+    <div class="loading-sub">Comparing week-on-week, year-on-year, and scanning for patterns</div>
+  </div>
+
+  <!-- Results -->
+  <div id="results-section">
+    <div class="results-header">
+      <div>
+        <div class="results-title">Weekly Analysis</div>
+        <div class="results-meta" id="resultsMeta"></div>
+      </div>
+      <button class="btn-copy" onclick="copyAnalysis()">
+        📋 Copy Full Analysis
+      </button>
+    </div>
+
+    <!-- Snapshot cards -->
+    <div class="snapshot-grid" id="snapshotGrid"></div>
+
+    <div class="section-divider">AI Narrative</div>
+
+    <!-- AI Analysis Card -->
+    <div class="analysis-card">
+      <div class="analysis-card-header">
+        <h3>What Drove This Week's Performance</h3>
+        <span class="ai-badge">AI</span>
+      </div>
+      <div class="analysis-card-body">
+        <div class="analysis-text" id="analysisOutput"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ─── State ───────────────────────────────────────────────
+let reportData = null;
+let selectedEvents = [];
+
+// ─── Tag toggles ─────────────────────────────────────────
+document.querySelectorAll('.tag').forEach(tag => {
+  tag.addEventListener('click', () => {
+    const val = tag.dataset.val;
+    if (tag.classList.contains('active')) {
+      tag.classList.remove('active');
+      selectedEvents = selectedEvents.filter(e => e !== val);
+    } else {
+      tag.classList.add('active');
+      selectedEvents.push(val);
+    }
+  });
+});
+
+// ─── Drag & Drop ──────────────────────────────────────────
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+// ─── Parse Excel ──────────────────────────────────────────
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
+
+      reportData = extractReportData(raw);
+      if (reportData) {
+        uploadZone.classList.add('has-file');
+        uploadZone.innerHTML = `<div class="file-confirmed">✅ <strong>${file.name}</strong> — loaded successfully</div>`;
+        document.getElementById('analyseBtn').disabled = false;
+
+        // Auto-fill week ending if found
+        if (reportData.lastWeekLabel && !document.getElementById('weekEnding').value) {
+          document.getElementById('weekEnding').value = reportData.lastWeekLabel;
+        }
+      }
+    } catch(err) {
+      alert('Could not read the file. Please check it matches the expected Happy Way weekly report format.');
+      console.error(err);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+function cellNum(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = parseFloat(val);
+  return isNaN(n) ? null : n;
+}
+
+function extractReportData(rows) {
+  // Find header row (row 1 = index 1 has "2 Weeks Ago", "Last Week" etc.)
+  // Row 0 = week numbers, Row 1 = dates (col 4 = 2wksago, col 5 = lastweek)
+  // Row 2 = "2 Weeks Ago", "Last Week", "WoW", "Target"
+
+  let wow = {}, yoy = {}, historical = {}, targets = {};
+  let lastWeekDate = null, twoWeeksDate = null;
+  let lastWeekLabel = '', twoWeeksLabel = '';
+
+  // Parse date header
+  for (let r = 0; r < Math.min(5, rows.length); r++) {
+    const row = rows[r];
+    if (!row) continue;
+    for (let c = 0; c < row.length; c++) {
+      const v = row[c];
+      if (v instanceof Date) {
+        if (c === 4) twoWeeksDate = v;
+        if (c === 5) lastWeekDate = v;
+      }
+      if (typeof v === 'string') {
+        if (v.includes('2 Weeks Ago') || v === '2 Weeks Ago') {
+          // find the label in the same or next row
+        }
+        // Look for human-readable date range labels
+        if (v.match(/\w+\s+\d+\s*[-–]\s*\w+/)) {
+          if (c === 4) twoWeeksLabel = v;
+          if (c === 5) lastWeekLabel = v;
+        }
+        if (v.match(/april|march|may|june|july|august|september|october|november|december|january|february/i)) {
+          if (c === 4 && !twoWeeksLabel) twoWeeksLabel = v;
+          if (c === 5 && !lastWeekLabel) lastWeekLabel = v;
+        }
+      }
+    }
+  }
+
+  const metrics = ['Sessions','Orders','Conversion %','AOV','Net Sales','Meta Ad Spend','Google Ad Spend','Bing Ad Spend ','MER','New customers'];
+
+  // Scan all rows
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    if (!row) continue;
+    const metricCell = row[3];
+    if (!metricCell) continue;
+
+    const metric = String(metricCell).trim();
+    if (!metrics.some(m => m.trim() === metric)) continue;
+
+    const col4 = cellNum(row[4]);
+    const col5 = cellNum(row[5]);
+    const col6 = cellNum(row[6]);
+    const col7 = cellNum(row[7]);
+
+    // Detect if this is WoW section (has target) or YoY section (year labels)
+    // Check row above for "2025"/"2026" year label
+    const isYoYSection = r >= 15 && r <= 30;
+    const isWoWSection = r < 15;
+
+    if (isWoWSection && col4 !== null) {
+      wow[metric] = { twoWeeks: col4, lastWeek: col5, woW: col6 };
+      if (col7 !== null) targets[metric] = col7;
+    } else if (isYoYSection && col4 !== null) {
+      yoy[metric] = { yr2025: col4, yr2026: col5, diff: col6 };
+    }
+
+    // Historical series: cols 8 onwards
+    for (let c = 8; c < row.length; c++) {
+      const v = cellNum(row[c]);
+      if (v !== null) {
+        if (!historical[metric]) historical[metric] = [];
+        historical[metric].push(v);
+      }
+    }
+  }
+
+  // Parse historical dates from row 1
+  const headerRow = rows[1] || [];
+  const historicalDates = [];
+  for (let c = 8; c < headerRow.length; c++) {
+    const v = headerRow[c];
+    if (v instanceof Date) historicalDates.push(v);
+    else if (v !== null && v !== undefined) {
+      try {
+        const d = new Date(v);
+        if (!isNaN(d)) historicalDates.push(d);
+        else historicalDates.push(null);
+      } catch { historicalDates.push(null); }
+    }
+  }
+
+  return { wow, yoy, historical, targets, historicalDates, lastWeekLabel, twoWeeksLabel };
+}
+
+// ─── Format helpers ───────────────────────────────────────
+function fmt(val, metric) {
+  if (val === null || val === undefined) return 'N/A';
+  if (metric === 'Net Sales' || metric === 'AOV') return '$' + val.toLocaleString('en-AU', {minimumFractionDigits:0, maximumFractionDigits:0});
+  if (metric === 'Conversion %') return (val * 100).toFixed(2) + '%';
+  if (metric === 'MER') return val.toFixed(2) + 'x';
+  if (metric.includes('Spend')) return '$' + val.toLocaleString('en-AU', {minimumFractionDigits:0, maximumFractionDigits:0});
+  return val.toLocaleString('en-AU', {maximumFractionDigits:0});
+}
+
+function fmtDelta(val, metric, invert = false) {
+  if (val === null || val === undefined) return '';
+  const sign = val >= 0 ? '+' : '';
+  if (metric === 'Net Sales' || metric === 'AOV') return sign + '$' + Math.abs(val).toLocaleString('en-AU', {maximumFractionDigits:0}) + (val < 0 ? ' ↓' : ' ↑');
+  if (metric === 'Conversion %') return sign + (val * 100).toFixed(2) + 'pp' + (val < 0 ? ' ↓' : ' ↑');
+  if (metric === 'MER') return sign + val.toFixed(2) + 'x' + (val < 0 ? ' ↓' : ' ↑');
+  if (metric.includes('Spend')) return sign + '$' + Math.abs(val).toLocaleString('en-AU', {maximumFractionDigits:0}) + (val < 0 ? ' ↓' : ' ↑');
+  return sign + val.toLocaleString('en-AU', {maximumFractionDigits:0}) + (val < 0 ? ' ↓' : ' ↑');
+}
+
+function isPositive(val, metric) {
+  // For spend and sessions, down isn't always bad
+  if (metric.includes('Spend')) return null; // neutral
+  if (val === null) return null;
+  return val >= 0;
+}
+
+// ─── Render Snapshot Cards ────────────────────────────────
+function renderSnapshots(data) {
+  const grid = document.getElementById('snapshotGrid');
+  const keyMetrics = ['Net Sales','Orders','Conversion %','AOV','MER'];
+  
+  grid.innerHTML = keyMetrics.map(m => {
+    const w = data.wow[m];
+    if (!w) return '';
+    const delta = w.woW;
+    const pos = isPositive(delta, m);
+    const deltaClass = pos === null ? 'neutral' : pos ? 'up' : 'down';
+    const target = data.targets[m];
+    const vsTarget = target ? ((w.lastWeek / target - 1) * 100).toFixed(1) : null;
+
+    return `<div class="snap-card">
+      <div class="snap-label">${m}</div>
+      <div class="snap-value">${fmt(w.lastWeek, m)}</div>
+      <div class="snap-delta ${deltaClass}">${fmtDelta(delta, m)}</div>
+      ${vsTarget ? `<div class="snap-vs">vs target: ${vsTarget > 0 ? '+' : ''}${vsTarget}%</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ─── Build AI Prompt ──────────────────────────────────────
+function buildPrompt(data) {
+  const weekLabel = document.getElementById('weekEnding').value || data.lastWeekLabel || 'Last Week';
+  const promotions = document.getElementById('promotions').value;
+  const context = document.getElementById('context').value;
+  const events = selectedEvents.length ? selectedEvents.join(', ') : 'none noted';
+
+  // Build WoW table
+  let wowTable = 'WEEK-ON-WEEK:\n';
+  for (const [metric, vals] of Object.entries(data.wow)) {
+    const target = data.targets[metric];
+    let line = `  ${metric}: 2wksAgo=${fmt(vals.twoWeeks, metric)}, LastWeek=${fmt(vals.lastWeek, metric)}, Change=${fmtDelta(vals.woW, metric)}`;
+    if (target) line += `, Target=${fmt(target, metric)}`;
+    wowTable += line + '\n';
+  }
+
+  // Build YoY table
+  let yoyTable = '\nYEAR-ON-YEAR (same week 2025 vs 2026):\n';
+  for (const [metric, vals] of Object.entries(data.yoy)) {
+    const pct = vals.yr2025 ? ((vals.yr2026 / vals.yr2025 - 1) * 100).toFixed(1) : 'N/A';
+    yoyTable += `  ${metric}: 2025=${fmt(vals.yr2025, metric)}, 2026=${fmt(vals.yr2026, metric)}, YoY%=${pct}%\n`;
+  }
+
+  // Build recent trend (last 4 weeks of Net Sales)
+  let trendNote = '';
+  if (data.historical['Net Sales'] && data.historicalDates.length) {
+    const recentSales = data.historical['Net Sales'].slice(-6);
+    const recentDates = data.historicalDates.slice(-6);
+    trendNote = '\nRECENT 6-WEEK NET SALES TREND:\n';
+    recentDates.forEach((d, i) => {
+      if (d && recentSales[i] !== undefined) {
+        trendNote += `  ${d instanceof Date ? d.toLocaleDateString('en-AU', {day:'2-digit', month:'short'}) : d}: $${Number(recentSales[i]).toLocaleString()}\n`;
+      }
+    });
+  }
+
+  // Derive additional context
+  const totalSpendLW = (data.wow['Meta Ad Spend']?.lastWeek || 0) + (data.wow['Google Ad Spend']?.lastWeek || 0) + (data.wow['Bing Ad Spend ']?.lastWeek || 0);
+  const totalSpendPW = (data.wow['Meta Ad Spend']?.twoWeeks || 0) + (data.wow['Google Ad Spend']?.twoWeeks || 0) + (data.wow['Bing Ad Spend ']?.twoWeeks || 0);
+
+  return `You are a senior ecommerce growth analyst for Happy Way, an Australian all-natural health supplement brand based in South Australia, approaching its 11th year in business. The brand sells protein powders, superfoods, collagen, electrolytes, and wellness supplements, primarily direct-to-consumer online.
+
+Your job is to write the weekly performance briefing that gets presented in the Monday team meeting. This replaces the founders having to manually explain every change in the numbers. Your analysis should be confident, specific, and data-driven — no vague statements like "performance varied."
+
+Here is the performance data for the week ending: ${weekLabel}
+
+${wowTable}
+${yoyTable}
+${trendNote}
+
+ADDITIONAL CONTEXT:
+- Active promotions this week: ${promotions || 'none noted'}
+- Known calendar/seasonal events: ${events}
+- Operational or other context: ${context || 'nothing flagged'}
+- Total paid spend last week: $${totalSpendLW.toLocaleString('en-AU', {maximumFractionDigits:0})} vs prior week: $${totalSpendPW.toLocaleString('en-AU', {maximumFractionDigits:0})}
+
+BRAND CONTEXT:
+- Female-skewing customer base (25–45 yrs), health-conscious, premium positioning
+- MER (marketing efficiency ratio) = Net Sales ÷ Total Ad Spend. Target is 15x.
+- Net Sales target = $100,000/week. Orders target = 1,000/week.
+- Typical "baseline" week for Happy Way sits around $90–$105k net sales
+- Afterpay Day, EOFY, BFCM, and Mother's Day are the four biggest promotional periods
+
+YOUR TASK:
+Write a complete, structured weekly performance briefing with the following sections:
+
+## 🗓 Week Summary
+One punchy paragraph (3–4 sentences) summarising the week overall — what happened, whether it was above/below expectations, and the single most important driver.
+
+## 📈 Week-on-Week: What Changed and Why
+Explain each significant WoW movement with a data-backed reason. Cover:
+- Net Sales and Orders change — is this traffic-driven, conversion-driven, or AOV-driven? Decompose it.
+- Conversion rate change — explain the likely driver (traffic quality, promotional effect, product mix)
+- AOV change — what could explain the shift in basket size
+- Ad spend changes across Meta, Google, Bing — and whether MER improved or declined as a result
+- Sessions — did traffic fall or rise, and what likely drove it
+Only highlight metrics that moved meaningfully (>3%). Skip near-flat metrics or note them as "stable."
+
+## 📆 Year-on-Year: How Does 2026 Compare to 2025
+Compare the same week in 2025 vs 2026. Flag whether the business is growing, flat, or declining on each key metric. Specifically call out:
+- Is revenue growth coming from more orders, higher AOV, or both?
+- Is the conversion rate improving year-on-year? (This is a quality signal)
+- How has ad spend changed YoY, and does MER reflect better or worse efficiency?
+Acknowledge if the 2025 comparable was a promotional or unusual week (e.g. Easter weekend effect)
+
+## ⚠️ Watch Points
+Bullet list of 2–4 specific things the team should monitor or act on this week. Be concrete — not "watch conversion rate" but "Conversion rate is 6.3% vs 8% target — this is a consistent gap that suggests either a traffic quality issue or a landing page friction point worth investigating."
+
+## ✅ Wins This Week
+Bullet list of 2–3 genuine positives, with numbers. Don't manufacture wins — if the week was flat, say so and find the most accurate green shoots.
+
+FORMAT RULES:
+- Do not use em dashes (—) anywhere. Use commas, periods, or parentheses instead.
+- Write in plain, direct Australian business English. No jargon.
+- Lead with insight, not data recitation. The reader can see the numbers — tell them what the numbers mean.
+- Be specific. Every claim should reference a number.
+- Do not start any bullet point or sentence with "Overall" or "In summary."
+- Keep the full output under 700 words.`;
+}
+
+// ─── Run Analysis ─────────────────────────────────────────
+async function runAnalysis() {
+  if (!reportData) return;
+
+  const btn = document.getElementById('analyseBtn');
+  const loading = document.getElementById('loadingState');
+  const results = document.getElementById('results-section');
+  const output = document.getElementById('analysisOutput');
+  const resultsMeta = document.getElementById('resultsMeta');
+
+  btn.disabled = true;
+  loading.classList.add('visible');
+  results.classList.remove('visible');
+
+  const messages = [
+    'Reading your report...',
+    'Decomposing WoW changes...',
+    'Checking seasonal patterns...',
+    'Drafting the narrative...'
+  ];
+  let msgIdx = 0;
+  const msgEl = document.getElementById('loadingMessage');
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % messages.length;
+    msgEl.textContent = messages[msgIdx];
+  }, 2200);
+
+  try {
+    renderSnapshots(reportData);
+
+    const prompt = buildPrompt(reportData);
+    const weekLabel = document.getElementById('weekEnding').value || reportData.lastWeekLabel || '';
+    resultsMeta.textContent = weekLabel ? `Week ending ${weekLabel}` : new Date().toLocaleDateString('en-AU', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+    const response = await fetch('/.netlify/functions/analyse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    clearInterval(msgInterval);
+    loading.classList.remove('visible');
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'API error');
+    }
+
+    const data = await response.json();
+    const rawText = data.content?.find(b => b.type === 'text')?.text || '';
+
+    results.classList.add('visible');
+    output.innerHTML = '';
+
+    // Render with simple markdown-ish parsing + streaming effect
+    await renderMarkdown(rawText, output);
+
+  } catch (err) {
+    clearInterval(msgInterval);
+    loading.classList.remove('visible');
+    results.classList.add('visible');
+    output.innerHTML = `<div class="error-card">❌ Analysis failed: ${err.message}<br><br>Check your Netlify function logs for details.</div>`;
+  }
+
+  btn.disabled = false;
+}
+
+async function renderMarkdown(text, container) {
+  // Simple streamed rendering — character by character for key sections, then batch
+  const lines = text.split('\n');
+  let html = '';
+
+  for (const line of lines) {
+    if (line.startsWith('## ')) {
+      html += `<h2>${line.slice(3)}</h2>`;
+    } else if (line.startsWith('### ')) {
+      html += `<h3>${line.slice(4)}</h3>`;
+    } else if (line.startsWith('- ') || line.startsWith('* ')) {
+      html += `<ul><li>${formatInline(line.slice(2))}</li></ul>`;
+    } else if (line.trim() === '') {
+      html += '<br>';
+    } else {
+      html += `<p>${formatInline(line)}</p>`;
+    }
+  }
+
+  // Clean up consecutive ul tags
+  html = html.replace(/<\/ul><ul>/g, '');
+
+  container.innerHTML = html;
+}
+
+function formatInline(text) {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
+// ─── Copy ─────────────────────────────────────────────────
+function copyAnalysis() {
+  const el = document.getElementById('analysisOutput');
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = '📋 Copy Full Analysis'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>
