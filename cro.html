@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Way — Shopify CRO Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFDF9;
+    --sage: #5C7A5E;
+    --sage-light: #8BA98D;
+    --sage-pale: #E8F0E9;
+    --rust: #C4602A;
+    --rust-pale: #F5E8E0;
+    --charcoal: #1E1E1E;
+    --mid-grey: #6B6B6B;
+    --light-grey: #E4E0D9;
+    --amber: #C49A2A;
+    --amber-pale: #F5EDD4;
+    --card-bg: #FFFFFF;
+    --border: #E4E0D9;
+    --shadow: 0 2px 12px rgba(30,30,30,0.06);
+    --shadow-lg: 0 8px 32px rgba(30,30,30,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--charcoal);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--cream);
+    letter-spacing: -0.3px;
+  }
+
+  .brand-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--sage-light);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--sage-light);
+    text-decoration: none;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+    border: 1px solid rgba(139,169,141,0.3);
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav-link:hover { color: white; border-color: rgba(139,169,141,0.7); }
+
+  .header-badge {
+    background: var(--sage);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Main ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .page-sub {
+    font-size: 15px;
+    color: var(--mid-grey);
+    margin-bottom: 36px;
+  }
+
+  /* ── Config Panel ── */
+  .config-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: var(--charcoal);
+  }
+
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .config-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .config-item.full-width { grid-column: 1 / -1; }
+
+  .config-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-grey);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .config-item input,
+  .config-item textarea,
+  .config-item select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .config-item input:focus,
+  .config-item textarea:focus,
+  .config-item select:focus {
+    outline: none;
+    border-color: var(--sage);
+  }
+
+  .config-item textarea { resize: vertical; }
+
+  /* Period selector pills */
+  .period-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .period-pill {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--mid-grey);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 7px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .period-pill:hover { border-color: var(--sage-light); color: var(--sage); }
+  .period-pill.active { background: var(--sage); color: white; border-color: var(--sage); }
+
+  .config-hint {
+    font-size: 12px;
+    color: var(--mid-grey);
+    margin-top: 4px;
+  }
+
+  /* ── Analyse Button ── */
+  .analyse-wrap {
+    text-align: center;
+    margin: 28px 0;
+  }
+
+  .btn-analyse {
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    padding: 16px 48px;
+    border-radius: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: -0.3px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .btn-analyse:hover:not(:disabled) {
+    background: var(--sage);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 40px rgba(92,122,94,0.3);
+  }
+
+  .btn-analyse:disabled {
+    background: var(--light-grey);
+    color: var(--mid-grey);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* ── Loading ── */
+  .loading-state {
+    display: none;
+    text-align: center;
+    padding: 48px;
+  }
+
+  .loading-state.visible { display: block; }
+
+  .loader-ring {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--light-grey);
+    border-top-color: var(--sage);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-message {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+
+  .loading-sub {
+    font-size: 14px;
+    color: var(--mid-grey);
+  }
+
+  /* ── Results ── */
+  #results-section { display: none; }
+  #results-section.visible { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .results-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--charcoal);
+  }
+
+  .results-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--mid-grey);
+  }
+
+  .btn-copy {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-copy:hover { border-color: var(--sage); color: var(--sage); }
+
+  /* ── Snapshot Cards ── */
+  .snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .snap-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .snap-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid-grey);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .snap-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--charcoal);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .snap-signal {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  .snap-signal.good { color: var(--sage); }
+  .snap-signal.warn { color: var(--amber); }
+  .snap-signal.bad { color: var(--rust); }
+  .snap-signal.neutral { color: var(--mid-grey); }
+
+  /* ── Secondary Metrics Row ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .metric-chip {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+
+  .metric-chip-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-grey);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .metric-chip-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--charcoal);
+  }
+
+  /* ── Distribution Bar ── */
+  .distribution-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .dist-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-grey);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+
+  .dist-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dist-row-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--mid-grey);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .dist-bar-wrap {
+    flex: 1;
+    height: 20px;
+    background: var(--cream);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .dist-bar-fill {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  .dist-row-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--charcoal);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .dist-row-count {
+    font-size: 12px;
+    color: var(--mid-grey);
+    width: 70px;
+    flex-shrink: 0;
+  }
+
+  /* ── AI Analysis ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0;
+    color: var(--mid-grey);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .analysis-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .analysis-card-header {
+    background: var(--charcoal);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .analysis-card-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--cream);
+  }
+
+  .ai-badge {
+    background: var(--sage);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+  }
+
+  .analysis-card-body { padding: 24px; }
+
+  .analysis-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--charcoal);
+  }
+
+  .analysis-text h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin: 24px 0 10px;
+    color: var(--charcoal);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .analysis-text h2:first-child { margin-top: 0; }
+
+  .analysis-text h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+  }
+
+  .analysis-text ul, .analysis-text ol {
+    margin: 10px 0 10px 22px;
+  }
+
+  .analysis-text li { margin-bottom: 8px; }
+
+  .analysis-text p { margin-bottom: 12px; }
+
+  .analysis-text strong { font-weight: 600; }
+
+  /* ── Error ── */
+  .error-card {
+    background: var(--rust-pale);
+    border: 1px solid var(--rust);
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: var(--rust);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Notice ── */
+  .notice-bar {
+    background: var(--amber-pale);
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--charcoal);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 800px) {
+    .snapshot-grid { grid-template-columns: repeat(3, 1fr); }
+    .metrics-row { grid-template-columns: 1fr; }
+    .config-grid { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    main { padding: 24px 16px 60px; }
+  }
+
+  @media (max-width: 560px) {
+    .snapshot-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-name">Happy Way</span>
+    <span class="brand-sub">CRO Agent</span>
+  </div>
+  <div class="header-right">
+    <a href="/" class="nav-link">Weekly Report</a>
+    <span class="header-badge">Shopify Live Data</span>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Shopify CRO Agent</h1>
+  <p class="page-sub">Pulls live order data from your Shopify store and identifies conversion funnel leaks, AOV growth opportunities, and prioritised fixes.</p>
+
+  <!-- Config Panel -->
+  <div class="config-panel">
+    <div class="panel-title">Analysis Configuration</div>
+    <div class="config-grid">
+      <div class="config-item">
+        <span class="config-label">Analysis Period</span>
+        <div class="period-pills">
+          <span class="period-pill" data-days="7">Last 7 days</span>
+          <span class="period-pill active" data-days="30">Last 30 days</span>
+          <span class="period-pill" data-days="60">Last 60 days</span>
+          <span class="period-pill" data-days="90">Last 90 days</span>
+        </div>
+      </div>
+
+      <div class="config-item">
+        <span class="config-label">Total Sessions (optional)</span>
+        <input type="number" id="sessionsInput" placeholder="e.g. 28500 — from Shopify Analytics or GA4" min="0" />
+        <span class="config-hint">Providing sessions enables conversion rate analysis.</span>
+      </div>
+
+      <div class="config-item full-width">
+        <span class="config-label">Additional Context</span>
+        <textarea id="contextInput" rows="3" placeholder="e.g. Mother's Day sale ran weeks 2-3, new WPC flavour launched, Meta budget increased by 20%..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Run Button -->
+  <div class="analyse-wrap">
+    <button class="btn-analyse" id="analyseBtn" onclick="runAnalysis()">
+      Analyse My Store →
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" id="loadingState">
+    <div class="loader-ring"></div>
+    <div class="loading-message" id="loadingMessage">Fetching Shopify orders...</div>
+    <div class="loading-sub">Pulling order data, aggregating metrics, running CRO analysis</div>
+  </div>
+
+  <!-- Results -->
+  <div id="results-section">
+    <div class="results-header">
+      <div>
+        <div class="results-title">CRO Analysis</div>
+        <div class="results-meta" id="resultsMeta"></div>
+      </div>
+      <button class="btn-copy" onclick="copyAnalysis()">
+        📋 Copy Analysis
+      </button>
+    </div>
+
+    <div id="truncatedNotice" class="notice-bar" style="display:none">
+      Analysis is based on the most recent 1,000 orders. For longer periods the full dataset may not be captured.
+    </div>
+
+    <!-- Primary snapshot cards -->
+    <div class="snapshot-grid" id="snapshotGrid"></div>
+
+    <!-- Secondary metrics row -->
+    <div class="metrics-row" id="metricsRow"></div>
+
+    <!-- Order value distribution -->
+    <div class="distribution-card" id="distributionCard" style="display:none">
+      <div class="dist-title">Order Value Distribution</div>
+      <div class="dist-bars" id="distBars"></div>
+    </div>
+
+    <div class="section-divider">AI CRO Analysis</div>
+
+    <!-- AI Analysis -->
+    <div class="analysis-card">
+      <div class="analysis-card-header">
+        <h3>Conversion &amp; Revenue Opportunities</h3>
+        <span class="ai-badge">AI</span>
+      </div>
+      <div class="analysis-card-body">
+        <div class="analysis-text" id="analysisOutput"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── State ──────────────────────────────────────────────────
+let selectedDays = 30;
+
+// ── Period pills ──────────────────────────────────────────
+document.querySelectorAll('.period-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.period-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    selectedDays = parseInt(pill.dataset.days);
+  });
+});
+
+// ── Run Analysis ──────────────────────────────────────────
+async function runAnalysis() {
+  const btn = document.getElementById('analyseBtn');
+  const loading = document.getElementById('loadingState');
+  const results = document.getElementById('results-section');
+  const output = document.getElementById('analysisOutput');
+
+  btn.disabled = true;
+  loading.classList.add('visible');
+  results.classList.remove('visible');
+
+  const sessions = document.getElementById('sessionsInput').value.trim();
+  const context = document.getElementById('contextInput').value.trim();
+
+  const messages = [
+    'Fetching Shopify orders...',
+    'Aggregating order metrics...',
+    'Analysing product mix...',
+    'Generating CRO recommendations...'
+  ];
+  let msgIdx = 0;
+  const msgEl = document.getElementById('loadingMessage');
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % messages.length;
+    msgEl.textContent = messages[msgIdx];
+  }, 2500);
+
+  try {
+    const response = await fetch('/.netlify/functions/cro-agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        period: selectedDays,
+        sessions: sessions ? parseInt(sessions) : null,
+        context
+      })
+    });
+
+    clearInterval(msgInterval);
+    loading.classList.remove('visible');
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Unknown error from server');
+    }
+
+    const { metrics, analysis } = data;
+
+    // Render results
+    document.getElementById('resultsMeta').textContent =
+      `Last ${selectedDays} days · ${metrics.totalOrders.toLocaleString()} orders · as of ${new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+    document.getElementById('truncatedNotice').style.display =
+      metrics.truncated ? 'block' : 'none';
+
+    renderSnapshots(metrics);
+    renderSecondaryMetrics(metrics);
+    renderDistribution(metrics);
+
+    output.innerHTML = '';
+    renderMarkdown(analysis, output);
+
+    results.classList.add('visible');
+
+  } catch (err) {
+    clearInterval(msgInterval);
+    loading.classList.remove('visible');
+    results.classList.add('visible');
+    output.innerHTML = `<div class="error-card">
+      <strong>Analysis failed:</strong> ${escHtml(err.message)}<br><br>
+      Check that <code>SHOPIFY_STORE_DOMAIN</code> and <code>SHOPIFY_ACCESS_TOKEN</code> are set in your Netlify environment variables, and that the access token has <em>read_orders</em> scope.
+    </div>`;
+    document.getElementById('snapshotGrid').innerHTML = '';
+    document.getElementById('metricsRow').innerHTML = '';
+    document.getElementById('distributionCard').style.display = 'none';
+    document.getElementById('resultsMeta').textContent = '';
+  }
+
+  btn.disabled = false;
+}
+
+// ── Snapshot Cards ────────────────────────────────────────
+function renderSnapshots(m) {
+  const grid = document.getElementById('snapshotGrid');
+
+  const convCard = m.convRate !== null
+    ? snapCard('Conv. Rate', m.convRate + '%', m.convRate >= 3 ? 'On target (3%+)' : 'Below 3% target', m.convRate >= 3 ? 'good' : 'bad')
+    : snapCard('New Customers', m.newCustomerRate + '%', signalLabel(m.newCustomerRate, 40, 55, 'of orders', true), signalClass(m.newCustomerRate, 40, 55));
+
+  grid.innerHTML = [
+    snapCard('Orders', m.totalOrders.toLocaleString(), '', 'neutral'),
+    snapCard('Revenue', '$' + m.totalRevenue.toLocaleString(), '', 'neutral'),
+    snapCard('AOV', '$' + m.aov, m.aov >= 95 ? 'At $95 target' : 'Below $95 target', m.aov >= 95 ? 'good' : (m.aov >= 80 ? 'warn' : 'bad')),
+    snapCard('Items / Order', m.avgItems, m.avgItems >= 1.5 ? 'Healthy basket' : 'Single-item heavy', m.avgItems >= 1.5 ? 'good' : 'warn'),
+    convCard
+  ].join('');
+}
+
+function snapCard(label, value, signal, cls) {
+  return `<div class="snap-card">
+    <div class="snap-label">${label}</div>
+    <div class="snap-value">${value}</div>
+    ${signal ? `<div class="snap-signal ${cls}">${signal}</div>` : ''}
+  </div>`;
+}
+
+function signalLabel(val, low, high, suffix, invertHigh) {
+  if (val < low) return 'Low (' + low + '%+ ideal)';
+  if (val > high) return 'High — above ' + high + '%';
+  return 'Healthy range';
+}
+
+function signalClass(val, low, high) {
+  if (val < low) return 'warn';
+  if (val > high) return 'warn';
+  return 'good';
+}
+
+// ── Secondary Metrics ─────────────────────────────────────
+function renderSecondaryMetrics(m) {
+  const row = document.getElementById('metricsRow');
+
+  const discountSignal = m.discountRate > 40 ? 'warn' : m.discountRate > 25 ? 'neutral' : 'good';
+  const multiSignal = m.multiItemRate >= 35 ? 'good' : m.multiItemRate >= 20 ? 'warn' : 'bad';
+
+  row.innerHTML = `
+    <div class="metric-chip">
+      <span class="metric-chip-label">Discount rate</span>
+      <span class="metric-chip-value snap-signal ${discountSignal}">${m.discountRate}%</span>
+    </div>
+    <div class="metric-chip">
+      <span class="metric-chip-label">Avg discount value</span>
+      <span class="metric-chip-value">$${m.avgDiscount}</span>
+    </div>
+    <div class="metric-chip">
+      <span class="metric-chip-label">Multi-item orders</span>
+      <span class="metric-chip-value snap-signal ${multiSignal}">${m.multiItemRate}%</span>
+    </div>
+  `;
+}
+
+// ── Distribution Chart ────────────────────────────────────
+function renderDistribution(m) {
+  const card = document.getElementById('distributionCard');
+  const bars = document.getElementById('distBars');
+  const total = m.totalOrders;
+
+  if (total === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  const buckets = [
+    { label: 'Under $50', key: 'u50', color: '#E4E0D9' },
+    { label: '$50-$100', key: 'b50_100', color: '#8BA98D' },
+    { label: '$100-$150', key: 'b100_150', color: '#5C7A5E' },
+    { label: 'Over $150', key: 'o150', color: '#1E1E1E' }
+  ];
+
+  bars.innerHTML = buckets.map(b => {
+    const count = m.buckets[b.key] || 0;
+    const pct = Math.round(count / total * 100);
+    return `<div class="dist-row">
+      <span class="dist-row-label">${b.label}</span>
+      <div class="dist-bar-wrap">
+        <div class="dist-bar-fill" style="width:${pct}%;background:${b.color}"></div>
+      </div>
+      <span class="dist-row-pct">${pct}%</span>
+      <span class="dist-row-count">${count.toLocaleString()} orders</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Render Markdown ───────────────────────────────────────
+function renderMarkdown(text, container) {
+  const lines = text.split('\n');
+  let html = '';
+  let inList = false;
+
+  for (const line of lines) {
+    if (line.startsWith('## ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h2>${formatInline(line.slice(3))}</h2>`;
+    } else if (line.startsWith('### ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h3>${formatInline(line.slice(4))}</h3>`;
+    } else if (line.match(/^[-*] /) ) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${formatInline(line.slice(2))}</li>`;
+    } else if (line.match(/^\d+\. /)) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p><strong>${line.match(/^\d+/)[0]}.</strong> ${formatInline(line.replace(/^\d+\.\s*/, ''))}</p>`;
+    } else if (line.trim() === '') {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += '';
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p>${formatInline(line)}</p>`;
+    }
+  }
+
+  if (inList) html += '</ul>';
+  container.innerHTML = html;
+}
+
+function formatInline(text) {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Copy ──────────────────────────────────────────────────
+function copyAnalysis() {
+  const el = document.getElementById('analysisOutput');
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = '📋 Copy Analysis'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

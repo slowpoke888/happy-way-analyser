@@ -1,6 +1,11 @@
 [build]
   functions = "netlify/functions"
 
+[[redirects]]
+  from = "/cro"
+  to = "/cro.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

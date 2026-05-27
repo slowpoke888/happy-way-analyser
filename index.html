@@ -67,6 +67,25 @@
     text-transform: uppercase;
   }
 
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--sage-light);
+    text-decoration: none;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+    border: 1px solid rgba(139,169,141,0.3);
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav-link:hover { color: white; border-color: rgba(139,169,141,0.7); }
+
   .header-badge {
     background: var(--sage);
     color: white;
@@ -590,7 +609,10 @@
     <span class="brand-name">Happy Way</span>
     <span class="brand-sub">Weekly Report AI</span>
   </div>
-  <span class="header-badge">⚡ AI-Powered Analysis</span>
+  <div class="header-right">
+    <a href="/cro" class="nav-link">CRO Agent</a>
+    <span class="header-badge">⚡ AI-Powered Analysis</span>
+  </div>
 </header>
 
 <main>
